@@ -5,7 +5,7 @@
 # https://docs.docker.com/compose/compose-file/#target
 
 # https://docs.docker.com/engine/reference/builder/#understand-how-arg-and-from-interact
-ARG PHP_VERSION=8.1
+ARG PHP_VERSION=8.3
 ARG CADDY_VERSION=2.7
 
 # Prod image
@@ -44,7 +44,7 @@ RUN set -eux; \
     install-php-extensions \
     	intl \
     	zip \
-    	apcu \
+        https://codeload.github.com/krakjoe/apcu/tar.gz/refs/tags/v5.1.28 \
 		opcache \
     	pdo-mysql \
     ;
@@ -101,7 +101,9 @@ RUN set -eux; \
 		composer dump-env prod; \
 		composer run-script --no-dev post-install-cmd; \
 		chmod +x bin/console; sync; \
-    fi
+    fi; \
+    chgrp -R www-data /srv/app; \
+    chmod -R g+rX /srv/app
 
 # Dev image
 FROM app_php AS app_php_dev
@@ -116,7 +118,7 @@ RUN rm $PHP_INI_DIR/conf.d/app.prod.ini; \
 COPY --link docker/php/conf.d/app.dev.ini $PHP_INI_DIR/conf.d/
 
 RUN set -eux; \
-	install-php-extensions xdebug
+	install-php-extensions https://codeload.github.com/xdebug/xdebug/tar.gz/refs/tags/3.5.3
 
 RUN docker-php-ext-install pdo pdo_mysql
 
