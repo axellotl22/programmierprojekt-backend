@@ -11,7 +11,7 @@ services:
       - /app/var
 
   pq-proxy:
-    image: caddy:2.11-alpine
+    build: ./pq-dev
     environment:
       PQ_UPSTREAM: symfony:8000
       NO_PROXY: symfony

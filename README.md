@@ -51,7 +51,7 @@ In a test checkout, run `composer install` before starting the local stack.
 The local stack uses PHP's development server and its own Caddy CA.
 
 ```sh
-docker compose -p symfony-pq-dev -f compose.pq-dev.yml up -d
+docker compose -p symfony-pq-dev -f compose.pq-dev.yml up -d --build
 docker compose -p symfony-pq-dev -f compose.pq-dev.yml cp \
   pq-proxy:/data/caddy/pki/authorities/local/root.crt /tmp/symfony-pq-root.crt
 printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' |
