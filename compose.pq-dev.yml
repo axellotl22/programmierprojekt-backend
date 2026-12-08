@@ -1,0 +1,27 @@
+services:
+  symfony:
+    image: php:8.3-cli-alpine
+    working_dir: /app
+    command: ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/index.php"]
+    environment:
+      APP_ENV: dev
+    volumes:
+      - .:/app:ro
+    tmpfs:
+      - /app/var
+
+  pq-proxy:
+    build: ./pq-dev
+    environment:
+      PQ_UPSTREAM: symfony:8000
+      NO_PROXY: symfony
+    ports:
+      - "127.0.0.1:9445:443"
+    volumes:
+      - ./pq-dev/Caddyfile:/etc/caddy/Caddyfile:ro
+      - pq-ca:/data
+    depends_on:
+      - symfony
+
+volumes:
+  pq-ca:

@@ -1,0 +1,13 @@
+{
+	auto_https disable_redirects
+	skip_install_trust
+}
+
+https://localhost {
+	tls internal {
+		protocols tls1.3
+		curves x25519mlkem768
+	}
+
+	reverse_proxy {$PQ_UPSTREAM}
+}

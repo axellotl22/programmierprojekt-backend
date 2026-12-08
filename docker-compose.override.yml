@@ -35,6 +35,8 @@ services:
     ###> symfony/mailer ###
     mailer:
         container_name: programmierprojekt_mail
-        image: schickling/mailcatcher
-        ports: ["1025", "1080"]
+        build: ./docker/mailpit
+        ports:
+            - "127.0.0.1:1025:1025"
+            - "127.0.0.1:1080:8025"
 ###< symfony/mailer ###

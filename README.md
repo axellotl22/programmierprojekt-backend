@@ -44,3 +44,23 @@ Symfony Docker is available under the MIT License.
 ## Credits
 
 Created by [Kévin Dunglas](https://dunglas.fr), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
+
+## Local post-quantum TLS
+
+In a test checkout, run `composer install` before starting the local stack.
+The local stack uses PHP's development server and its own Caddy CA.
+
+```sh
+docker compose -p symfony-pq-dev -f compose.pq-dev.yml up -d --build
+docker compose -p symfony-pq-dev -f compose.pq-dev.yml cp \
+  pq-proxy:/data/caddy/pki/authorities/local/root.crt /tmp/symfony-pq-root.crt
+printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' |
+  openssl s_client -connect 127.0.0.1:9445 -servername localhost \
+  -verify_hostname localhost -CAfile /tmp/symfony-pq-root.crt \
+  -verify_return_error -tls1_3 -groups X25519MLKEM768 -quiet -ign_eof
+```
+
+The expected response is HTTP 200 with `{"status":"ok"}`. The proxy requires
+TLS 1.3 and the hybrid key exchange `X25519MLKEM768` (OpenSSL 3.5 or newer).
+The development CA uses conventional signatures. The backend leg uses HTTP
+within the Compose network.
